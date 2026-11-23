@@ -19,7 +19,10 @@
     </div>
 </div>
 
-{% if aviso is not none %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+{% if aviso is not none and not error %}
 <div class="alert alert-success">Guardado ({{ aviso }} cambio{{ '' if aviso == '1' else 's' }}).</div>
 {% endif %}
 

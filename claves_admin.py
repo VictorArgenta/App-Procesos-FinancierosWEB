@@ -164,26 +164,33 @@ def instalar(app: Flask, raiz: Path, aplicar: Callable[[dict[str, str | None]], 
             })
         return render_template(
             "admin_claves.html", filas=filas, csrf=token_csrf(), aviso=request.args.get("ok"),
+            error={"caducado": "La página había caducado. Vuelve a escribir las claves y pulsa Guardar.",
+                   "largo": "Algún valor es demasiado largo y no se ha guardado."}.get(request.args.get("error", "")),
         )
 
     @app.route("/admin/claves", methods=["POST"])
     def admin_guardar_claves():
         enviado = request.form.get("csrf", "")
         if not enviado or not hmac.compare_digest(enviado, session.get("csrf", "")):
-            abort(400, "Formulario caducado: recarga la página.")
+            return redirect(url_for("admin", error="caducado"))
         nuevas = almacen.leer()
-        cambios = 0
+        cambios, errores = 0, []
         for clave in CLAVES:
             if request.form.get(f"borrar_{clave}") == "1":
                 cambios += nuevas.pop(clave, None) is not None
                 continue
-            valor = (request.form.get(clave) or "").strip()
+            # Los espacios nunca forman parte de una clave: Google muestra la contraseña de aplicación
+            # en grupos de 4 («abcd efgh …») y al copiar suelen colarse espacios o saltos de línea.
+            valor = "".join((request.form.get(clave) or "").split())
             if valor:
-                if len(valor) > _MAX_LARGO or any(c.isspace() for c in valor):
-                    abort(400, "Valor no válido en uno de los campos.")
+                if len(valor) > _MAX_LARGO:
+                    errores.append(CLAVES[clave][0])
+                    continue
                 nuevas[clave] = valor
                 cambios += 1
         almacen.guardar(nuevas)
         aplicar(efectivas())
         log.info("Claves de IA actualizadas desde /admin (%d cambios).", cambios)  # nunca los valores
+        if errores:
+            return redirect(url_for("admin", ok=cambios, error="largo"))
         return redirect(url_for("admin", ok=cambios))
