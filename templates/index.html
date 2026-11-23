@@ -525,7 +525,7 @@
             var grid = cssVar('--chart-grid') || '#E5E7EB';
             var fg = cssVar('--fg') || '#0F172A';
             var surface = cssVar('--surface') || '#FFFFFF';
-            var brand = '#86BC25', blue = '#2563EB';
+            var brand = cssVar('--chart-2') || '#86BC25', blue = cssVar('--chart-1') || '#2563EB';
             var c = echarts.init(el);
             c.setOption({
                 color: [blue, brand],
