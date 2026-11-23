@@ -1,0 +1,81 @@
+# ====== Diccionario funcional corporativo (ejemplo) ======
+# Reglas:
+#   - Bloques separados por una línea en blanco.
+#   - Campos opcionales: Definicion, Sinonimos, Formula, Presentacion, Tags.
+#   - Sinonimos: separados por ";".
+#   - Formula: operadores + - * / ( ) y referencias [Nombre] entre corchetes.
+#   - Si el nombre existe en varios estados, usa prefijo pyg. / balance. / cashflow.
+#   - "#" al inicio de línea = comentario.
+
+
+# --- Vocabulario (partidas base con alias corporativos) ---
+
+EBITDA
+Definicion: Resultado operativo antes de amortizaciones, intereses e impuestos.
+Sinonimos: margen de maniobra; EBIT más amortizaciones; beneficio operativo + D&A
+Presentacion: Mostrar en millones, siempre acompañado del margen sobre ingresos en %.
+Tags: pyg, rentabilidad
+
+Deuda neta
+Definicion: Deuda financiera total menos efectivo y equivalentes.
+Sinonimos: DFN; NFD; net debt; posicion financiera neta
+Presentacion: Si es negativa, indicar explícitamente "caja neta".
+Tags: balance, apalancamiento
+
+Inversiones en inmovilizado (CAPEX)
+Sinonimos: CAPEX; gastos de capital; capex; capital expenditure
+Presentacion: Mostrar cifra absoluta y también como % sobre ingresos.
+Tags: cashflow, inversion
+
+Flujo de caja operativo
+Sinonimos: FCO; caja operativa; OCF; cash from operations; flujo de explotacion
+Tags: cashflow, operativo
+
+
+# --- KPIs calculados con fórmula ---
+
+Margen EBITDA
+Definicion: Rentabilidad operativa antes de amortizaciones sobre ingresos.
+Sinonimos: EBITDA margin
+Formula: [EBITDA] / [Ingresos totales] * 100
+Presentacion: Un decimal, formato porcentaje. Compara contra año anterior.
+Tags: kpi, rentabilidad
+
+Margen neto
+Formula: [Beneficio neto] / [Ingresos totales] * 100
+Presentacion: Un decimal, formato porcentaje.
+Tags: kpi, rentabilidad
+
+Payout ratio
+Definicion: Porcentaje del beneficio neto distribuido como dividendo.
+Sinonimos: ratio de reparto; payout
+Formula: [Dividendos pagados en efectivo] / [Beneficio neto] * 100
+Presentacion: Un decimal, porcentaje. Marcar como anomalía si > 100%.
+Tags: kpi, retribucion
+
+DFN sobre EBITDA
+Definicion: Años teóricos de EBITDA para repagar la deuda neta.
+Sinonimos: deuda neta sobre ebitda; leverage ratio; apalancamiento
+Formula: [Deuda neta] / [EBITDA]
+Presentacion: Un decimal con sufijo "x" (ej: 2,3x). Semáforo: <2 bajo, 2-4 medio, >4 alto.
+Tags: kpi, apalancamiento
+
+Flujo de caja libre
+Definicion: Caja operativa descontado el CAPEX.
+Sinonimos: FCF; free cash flow; caja libre
+Formula: [Flujo de caja operativo] - [Inversiones en inmovilizado (CAPEX)]
+Presentacion: En millones. Mostrar también como % sobre ingresos (FCF margin).
+Tags: kpi, caja
+
+Conversion de caja
+Definicion: Porcentaje del EBITDA que se convierte en caja operativa.
+Formula: [Flujo de caja operativo] / [EBITDA] * 100
+Presentacion: Un decimal, porcentaje. Saludable > 80%.
+Tags: kpi, caja
+
+ROE
+Definicion: Rentabilidad sobre fondos propios.
+Sinonimos: return on equity
+Formula: [Beneficio neto] / [Patrimonio neto total] * 100
+Presentacion: Un decimal, porcentaje.
+Tags: kpi, rentabilidad

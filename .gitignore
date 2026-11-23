@@ -13,4 +13,16 @@ build/
 # Auditoría de sesión y caché derivado
 auditoria/
 cache/
-Empresas/
+# Datos de empresas: solo se versiona la configuración de partida de META
+# (semilla del despliegue). Nunca logs, chats, correos, informes, cachés ni PDFs.
+Empresas/*
+!Empresas/META/
+Empresas/META/auditoria/
+Empresas/META/memoria/
+Empresas/META/descargas/
+Empresas/META/.cache/
+Empresas/META/escenarios.json
+Empresas/**/*.pdf
+
+# Datos del servidor (volúmenes de docker compose)
+datos/

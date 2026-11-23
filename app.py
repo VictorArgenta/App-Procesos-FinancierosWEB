@@ -168,6 +168,36 @@ _cargar_acumulado_coste()
 
 app = Flask(__name__)
 
+
+# --- Acceso con contraseña (servidor público) -------------------------------
+#
+# Si APP_PASSWORD está definida (en .env o en el entorno), toda la aplicación
+# pide usuario y contraseña con HTTP Basic: sin ella, cualquiera que conozca la
+# URL podría gastar el saldo de la API de IA o enviar correos. En local, sin
+# APP_PASSWORD, la app funciona como siempre.
+_APP_USER = os.getenv("APP_USER", "admin")
+_APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+
+
+@app.before_request
+def _exigir_contrasena():
+    if not _APP_PASSWORD:
+        return None
+    import hmac
+    from flask import Response
+    auth = request.authorization
+    if (
+        auth is not None
+        and hmac.compare_digest(auth.username or "", _APP_USER)
+        and hmac.compare_digest(auth.password or "", _APP_PASSWORD)
+    ):
+        return None
+    return Response(
+        "Acceso restringido.", 401,
+        {"WWW-Authenticate": 'Basic realm="DFin AI", charset="UTF-8"'},
+    )
+
+
 # Branding mutable: arranca con el ticker (o el genérico) y se rellena con el
 # nombre real de la compañía cuando se cargan datos de Yahoo por primera vez.
 _BRANDING = {
@@ -8600,8 +8630,13 @@ if __name__ == "__main__":
     # solo el que sirve de verdad tiene WERKZEUG_RUN_MAIN=true. Programamos el
     # aviso ~2 s después de levantar el servidor para que salga LIMPIO, debajo
     # del ruido de arranque de Werkzeug, y una sola vez.
-    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+    # Sin debug no hay reloader ni segundo proceso: se avisa siempre.
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true" or os.getenv("FLASK_DEBUG", "0") != "1":
         import threading as _th_run
         _th_run.Timer(2.0, _anunciar_app_lista).start()
 
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    # El depurador de Werkzeug solo con FLASK_DEBUG=1 (nunca en un servidor
+    # público: permite ejecutar código desde el navegador). En producción la
+    # app se sirve con gunicorn (ver Dockerfile), no por aquí.
+    _debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(debug=_debug, host="0.0.0.0", port=int(os.getenv("PORT", "5000")))

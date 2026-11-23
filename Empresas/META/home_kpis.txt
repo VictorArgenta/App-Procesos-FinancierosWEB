@@ -1,0 +1,9 @@
+# KPIs mostrados en el dashboard del Inicio.
+# Un identificador por línea (ver Personalizar en el Inicio para el catálogo).
+# Máximo 10 seleccionados.
+
+ingresos
+beneficio_neto
+ebitda
+ebit
+sga

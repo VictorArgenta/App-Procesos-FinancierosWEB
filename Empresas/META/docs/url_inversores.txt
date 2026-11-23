@@ -1,0 +1,6 @@
+# Configuración de empresa
+cotiza=si
+ticker=META
+
+# URLs de relación con inversores (se crawlean al arrancar)
+https://investor.atmeta.com/home/default.aspx

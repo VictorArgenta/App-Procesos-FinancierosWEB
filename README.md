@@ -68,6 +68,12 @@ python app.py
 
 La aplicación estará disponible en [http://localhost:5000](http://localhost:5000).
 
+## Despliegue en AWS
+
+La app se publica en una instancia de AWS Lightsail con Docker: gunicorn sirve la app y Caddy pone el HTTPS. Los datos que la app genera quedan en el disco del servidor. Los pasos están en [deploy/AWS_LIGHTSAIL.md](deploy/AWS_LIGHTSAIL.md).
+
+En el servidor la app pide usuario y contraseña (`APP_USER` / `APP_PASSWORD` en `.env`). En local, sin `APP_PASSWORD`, funciona como siempre. El depurador de Flask solo se activa con `FLASK_DEBUG=1`.
+
 ## Estructura del proyecto
 
 ```

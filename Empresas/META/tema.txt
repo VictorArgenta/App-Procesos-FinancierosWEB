@@ -1,0 +1,7 @@
+# Tema visual de Meta Platforms
+color_primario=#1877F2
+color_primario_oscuro=#0F4DA3
+color_secundario=#42A5F5
+color_acento=#1877F2
+fondo_topbar=#0F1419
+color_texto_topbar=#FFFFFF

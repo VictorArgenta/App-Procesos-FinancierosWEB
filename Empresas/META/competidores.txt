@@ -1,0 +1,15 @@
+# Competidores de la empresa activa.
+# Un ticker por línea (tal como lo entiende Yahoo Finance).
+# Las líneas que empiezan por '#' son comentarios.
+# Aparecen en la banda de cotizaciones y en el Benchmark Sectorial.
+
+GOOGL
+AMZN
+MSFT
+AAPL
+SNAP
+PINS
+RDDT
+NFLX
+DIS
+SPOT

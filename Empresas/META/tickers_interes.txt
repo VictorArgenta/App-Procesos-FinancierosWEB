@@ -1,0 +1,7 @@
+# Tickers de interés (no competidores) para la banda de cotizaciones.
+# Índices, divisas, materias primas, otras empresas a seguir.
+# Un ticker por línea (Yahoo Finance). NO aparecen en el Benchmark.
+
+EURUSD=X
+BTC-EUR
+BN

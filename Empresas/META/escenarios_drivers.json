@@ -1,0 +1,58 @@
+{
+  "drivers": [
+    {
+      "id": "var_ingresos",
+      "nombre": "Variación de ingresos",
+      "unidad": "pct",
+      "min": -30.0,
+      "max": 30.0,
+      "default": 0.0,
+      "descripcion": "Sube o baja los ingresos totales un % respecto al último FY cerrado."
+    },
+    {
+      "id": "var_coste_ventas",
+      "nombre": "Variación del coste de ventas",
+      "unidad": "pct",
+      "min": -20.0,
+      "max": 20.0,
+      "default": 0.0,
+      "descripcion": "Variación proporcional del coste de ventas (con la misma estructura de margen)."
+    },
+    {
+      "id": "var_gastos_op",
+      "nombre": "Variación de gastos operativos",
+      "unidad": "pct",
+      "min": -20.0,
+      "max": 20.0,
+      "default": 0.0,
+      "descripcion": "Variación de gastos operativos (G&A, I+D, ventas, marketing)."
+    },
+    {
+      "id": "var_tipo_impositivo",
+      "nombre": "Variación del tipo impositivo",
+      "unidad": "pp",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "descripcion": "Cambio en puntos porcentuales sobre la tasa impositiva efectiva actual."
+    },
+    {
+      "id": "var_capex",
+      "nombre": "Variación del CAPEX",
+      "unidad": "pct",
+      "min": -40.0,
+      "max": 40.0,
+      "default": 0.0,
+      "descripcion": "Variación de la inversión en inmovilizado (CAPEX)."
+    },
+    {
+      "id": "variacion_tipos_de_interes",
+      "nombre": "Variación tipos de interes",
+      "unidad": "pct",
+      "min": -20.0,
+      "max": 20.0,
+      "default": 0.0,
+      "descripcion": ""
+    }
+  ]
+}

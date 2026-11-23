@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      - DFIN_EXIGIR_PASSWORD=1
+    volumes:
+      # Todo lo que la app escribe queda en el disco del servidor (datos/).
+      - ./datos/Empresas:/app/Empresas
+      - ./datos/auditoria:/app/auditoria
+    expose:
+      - "5000"
+    restart: unless-stopped
+
+  # Proxy delante de la app. Con SITE_ADDRESS=<ip-con-guiones>.sslip.io (o un
+  # dominio propio) saca y renueva solo el certificado HTTPS (Let's Encrypt).
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
