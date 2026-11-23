@@ -45,7 +45,9 @@ import meta_mocks as _mocks
 # directamente y se salta el selector.
 # `--recrawl` fuerza la re-indexación del corpus RAG aunque el caché esté
 # fresco.
-_argv = [a for a in _sys.argv[1:] if a.strip()]
+# Solo con `python app.py ...`: bajo gunicorn, sys.argv son las opciones de
+# gunicorn (p. ej. el "1" de `--workers 1` se tomaba como ticker).
+_argv = [a for a in _sys.argv[1:] if a.strip()] if os.path.basename(_sys.argv[0] or "") == "app.py" else []
 RECRAWL_AL_ARRANCAR = "--recrawl" in _argv
 _argv_sin_flags = [a for a in _argv if not a.startswith("--")]
 TICKER_FIJO = _argv_sin_flags[0].strip().upper() if _argv_sin_flags else None
