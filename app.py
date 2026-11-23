@@ -171,31 +171,10 @@ app = Flask(__name__)
 
 # --- Acceso con contraseña (servidor público) -------------------------------
 #
-# Si APP_PASSWORD está definida (en .env o en el entorno), toda la aplicación
-# pide usuario y contraseña con HTTP Basic: sin ella, cualquiera que conozca la
-# URL podría gastar el saldo de la API de IA o enviar correos. En local, sin
-# APP_PASSWORD, la app funciona como siempre.
-_APP_USER = os.getenv("APP_USER", "admin")
-_APP_PASSWORD = os.getenv("APP_PASSWORD", "")
-
-
-@app.before_request
-def _exigir_contrasena():
-    if not _APP_PASSWORD:
-        return None
-    import hmac
-    from flask import Response
-    auth = request.authorization
-    if (
-        auth is not None
-        and hmac.compare_digest(auth.username or "", _APP_USER)
-        and hmac.compare_digest(auth.password or "", _APP_PASSWORD)
-    ):
-        return None
-    return Response(
-        "Acceso restringido.", 401,
-        {"WWW-Authenticate": 'Basic realm="DFin AI", charset="UTF-8"'},
-    )
+# Dos niveles con HTTP Basic: usuario (APP_USER/APP_PASSWORD) y administrador
+# (ADMIN_USER/ADMIN_PASSWORD, único que entra en /admin para gestionar las
+# claves de IA). Sin APP_PASSWORD, en local, la app funciona como siempre.
+# Se registra más abajo, junto a las claves (claves_admin.py).
 
 
 # Branding mutable: arranca con el ticker (o el genérico) y se rellena con el
@@ -741,6 +720,24 @@ def _prefijo_asunto_actual():
 
 if GOOGLE_API_KEY:
     genai.configure(api_key=GOOGLE_API_KEY)
+
+
+# Claves de IA: las guardadas por el administrador en /admin mandan sobre .env y
+# se aplican al momento reasignando estas variables globales (claves_admin.py).
+import claves_admin as _claves_admin
+
+
+def _aplicar_claves(claves):
+    global ANTHROPIC_API_KEY, GOOGLE_API_KEY, GMAIL_USER, GMAIL_APP_PASSWORD
+    ANTHROPIC_API_KEY = claves.get("ANTHROPIC_API_KEY")
+    GOOGLE_API_KEY = claves.get("GOOGLE_API_KEY")
+    GMAIL_USER = claves.get("GMAIL_USER")
+    GMAIL_APP_PASSWORD = claves.get("GMAIL_APP_PASSWORD")
+    if GOOGLE_API_KEY:
+        genai.configure(api_key=GOOGLE_API_KEY)
+
+
+_claves_admin.instalar(app, _ROOT_DIR, _aplicar_claves)
 
 # Catálogo de modelos. El orden del selector lo da `MODELOS_ORDENADOS` más
 # abajo (listas conservan el orden; los sets solo sirven para pertenencia).
@@ -6726,12 +6723,7 @@ def noticias_enviar():
     return jsonify({"ok": True, "destinatario": destinatario, "asunto": asunto})
 
 
-@app.route("/admin")
-def admin():
-    """Jubilada: la antigua pantalla /admin se ha fusionado con /parametros
-    (ahora llamada Administración). Mantengo el redirect por compatibilidad
-    con enlaces guardados."""
-    return redirect(url_for("parametros"))
+# /admin: claves de IA, solo para el administrador (claves_admin.py).
 
 
 # =====================================================================

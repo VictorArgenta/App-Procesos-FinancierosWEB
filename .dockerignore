@@ -11,3 +11,6 @@ Empresas/*/auditoria
 Empresas/*/memoria
 Empresas/*/descargas
 Empresas/*/.cache
+
+# Claves guardadas desde /admin: nunca dentro de la imagen
+privado/

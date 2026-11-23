@@ -18,9 +18,9 @@ apt-get install -y docker.io docker-compose-v2 git
 systemctl enable --now docker
 usermod -aG docker ubuntu
 
-git clone -b miguel/aws-despliegue https://github.com/VictorArgenta/App-Procesos-FinancierosWEB.git /opt/dfin
+git clone -b miguel/aws-v2 https://github.com/VictorArgenta/App-Procesos-FinancierosWEB.git /opt/dfin
 cd /opt/dfin
 cp .env.example .env
 chmod 600 .env
-mkdir -p datos/Empresas datos/auditoria
+mkdir -p datos/Empresas datos/auditoria datos/privado
 chown -R ubuntu:ubuntu /opt/dfin

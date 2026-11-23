@@ -8,6 +8,8 @@ services:
       # Todo lo que la app escribe queda en el disco del servidor (datos/).
       - ./datos/Empresas:/app/Empresas
       - ./datos/auditoria:/app/auditoria
+      # Claves de IA guardadas desde /admin (claves.json, permisos 600). Nunca en la imagen ni en el repo.
+      - ./datos/privado:/app/privado
     expose:
       - "5000"
     restart: unless-stopped

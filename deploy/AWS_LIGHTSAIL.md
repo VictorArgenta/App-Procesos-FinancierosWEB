@@ -35,8 +35,10 @@ Los datos de la empresa llegan al servidor así:
    cd /opt/dfin
    nano .env
    ```
-   - `ANTHROPIC_API_KEY` y `GOOGLE_API_KEY`.
-   - `APP_PASSWORD`: obligatoria. Sin ella la app no arranca. El usuario es `APP_USER`, por defecto `admin`.
+   - `ANTHROPIC_API_KEY` y `GOOGLE_API_KEY`. Opcionales: el administrador también puede ponerlas después desde la web.
+   - `APP_USER` y `APP_PASSWORD`: el acceso de los usuarios normales. `APP_PASSWORD` es obligatoria: sin ella la app no arranca.
+   - `ADMIN_USER` y `ADMIN_PASSWORD`: el acceso del administrador, que además entra en `/admin` para gestionar las claves de IA. `ADMIN_PASSWORD` tiene que ser distinta de `APP_PASSWORD`. Si se deja vacía, `/admin` queda cerrado.
+   - Genera contraseñas fuertes, por ejemplo con `openssl rand -base64 24`.
    - `SITE_ADDRESS`: la IP estática con guiones más `.sslip.io`, p. ej. `3-120-45-67.sslip.io`. Así el HTTPS sale gratis y solo. Con `:80` iría sin HTTPS y la contraseña viajaría en claro.
    - Gmail: solo si se usa el módulo de inversores.
 5. **Arrancar.** La primera vez tarda unos 5 a 10 minutos, porque construye la imagen.
@@ -47,6 +49,14 @@ Los datos de la empresa llegan al servidor así:
 6. **Entrar.** Abre `https://<ip-con-guiones>.sslip.io`, pon el usuario y la contraseña y elige **META** en el selector. La primera vez indexa los documentos en segundo plano.
 7. **Añadir más documentos (opcional).** Cópialos por scp a `/opt/dfin/datos/Empresas/META/docs/`, reinicia con `docker compose restart app` y vuelve a elegir META. Solo se indexan los ficheros nuevos.
 
+## Claves de IA desde la web (solo administrador)
+
+- Entra con `ADMIN_USER` / `ADMIN_PASSWORD` y abre **Administrar → Claves de IA** (`/admin`). Los usuarios normales no ven el enlace y, si abren `/admin`, el navegador les pide las credenciales de administrador.
+- Claves: `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `GMAIL_USER` y `GMAIL_APP_PASSWORD`.
+- Se guardan en el servidor, en `datos/privado/claves.json`, con permisos 600. Nunca van en la imagen ni en el repositorio.
+- Una clave guardada desde la web manda sobre la de `.env` y se aplica al momento, sin reiniciar. Para volver a la de `.env`, marca «volver a .env» y guarda.
+- En pantalla solo se ven los 4 últimos caracteres, y los valores no se escriben en los logs.
+
 ## Mantenimiento
 
 - **Actualizar la app:**
@@ -55,6 +65,6 @@ Los datos de la empresa llegan al servidor así:
   ```
 - **Copia de seguridad:**
   - Instantánea de la instancia en Lightsail (*Snapshots*).
-  - O un comprimido de los datos: `tar czf datos.tgz datos/`.
+  - O un comprimido de los datos: `tar czf datos.tgz datos/` (incluye `datos/privado/` con las claves: guárdalo en un sitio seguro).
 - **Coste de la IA:** la página *Coste* de la app lleva el acumulado en `datos/Empresas/<TICKER>/auditoria/coste_tokens.txt`.
 - **Añadir otra empresa:** crea `datos/Empresas/<TICKER>/` en el servidor con la misma estructura que META.

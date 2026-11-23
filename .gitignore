@@ -25,5 +25,6 @@ Empresas/META/escenarios.json
 Empresas/**/*.pdf
 !Empresas/META/docs/*.pdf
 
-# Datos del servidor (volúmenes de docker compose)
+# Datos del servidor (volúmenes de docker compose) y claves guardadas desde /admin
 datos/
+privado/

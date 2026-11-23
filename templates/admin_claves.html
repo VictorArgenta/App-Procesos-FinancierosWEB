@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Claves de IA — {{ EMPRESA_NOMBRE }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="/">Inicio</a><span class="sep">/</span>
+    <span class="current">Claves de IA</span>
+</div>
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Solo administrador</span>
+        <h1>Claves de IA y correo</h1>
+        <p class="lead">
+            Las claves que guardes aquí se aplican al momento, sin reiniciar, y mandan sobre las de <code>.env</code>.
+            Se guardan solo en el servidor y nunca se muestran enteras.
+        </p>
+    </div>
+</div>
+
+{% if aviso is not none %}
+<div class="alert alert-success">Guardado ({{ aviso }} cambio{{ '' if aviso == '1' else 's' }}).</div>
+{% endif %}
+
+<form method="POST" action="/admin/claves" autocomplete="off" class="card claves-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <table class="claves-tabla">
+        <thead>
+            <tr><th>Clave</th><th>Valor actual</th><th>Origen</th><th>Nuevo valor</th><th>Quitar</th></tr>
+        </thead>
+        <tbody>
+        {% for f in filas %}
+            <tr>
+                <td><strong>{{ f.etiqueta }}</strong><div class="hint"><code>{{ f.clave }}</code></div></td>
+                <td><code>{{ f.mascara or '—' }}</code></td>
+                <td>
+                    {% if f.origen == 'web' %}<span class="pill-badge">Web</span>
+                    {% elif f.origen == 'env' %}<span class="pill-badge zero">.env</span>
+                    {% else %}<span class="pill-badge warn">Sin configurar</span>{% endif %}
+                </td>
+                <td class="form-group">
+                    <input type="{{ 'password' if f.secreta else 'text' }}" name="{{ f.clave }}" maxlength="400"
+                           placeholder="{{ 'Dejar vacío para no cambiarla' }}" autocomplete="new-password" spellcheck="false">
+                </td>
+                <td>
+                    {% if f.origen == 'web' %}
+                    <label class="claves-quitar"><input type="checkbox" name="borrar_{{ f.clave }}" value="1"> volver a .env</label>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div class="claves-acciones">
+        <button type="submit" class="btn btn-primary">Guardar claves</button>
+    </div>
+</form>
+
+<style>
+    .claves-form { padding: 0; overflow: hidden; }
+    .claves-tabla { width: 100%; border-collapse: collapse; }
+    .claves-tabla th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
+        color: var(--fg-mute); padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface-muted); }
+    .claves-tabla td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .claves-tabla td.form-group { margin: 0; min-width: 260px; }
+    .claves-tabla .hint { font-size: 0.75rem; color: var(--fg-mute); margin-top: 0.2rem; }
+    .claves-quitar { font-size: 0.82rem; color: var(--fg-dim); white-space: nowrap; }
+    .claves-acciones { display: flex; justify-content: flex-end; padding: 1rem; }
+</style>
+{% endblock %}
