@@ -23,6 +23,7 @@ Empresas/META/descargas/
 Empresas/META/.cache/
 Empresas/META/escenarios.json
 Empresas/**/*.pdf
+!Empresas/META/docs/*.pdf
 
 # Datos del servidor (volúmenes de docker compose)
 datos/

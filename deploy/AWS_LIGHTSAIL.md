@@ -13,7 +13,7 @@ Los datos de la empresa llegan al servidor así:
 
 - **Con el repositorio:** la configuración de `Empresas/META/` (tema, sector, competidores, KPIs, diccionario, logo y los 10-K en HTML). Va dentro de la imagen y al arrancar se copia a `datos/Empresas/` sin pisar nada.
 - **Lo que la app genera después** se queda en `datos/` en el disco del servidor.
-- **Los PDF** no se suben al repositorio, que es público. Se copian aparte (paso 7).
+- **Los PDF de `docs/`** (resultados y transcripción de la llamada del Q1 2026, documentos públicos de Meta) también van en el repositorio. Los informes que genera la app no.
 
 ## Pasos
 
@@ -45,13 +45,7 @@ Los datos de la empresa llegan al servidor así:
    docker compose logs -f app   # Ctrl+C para salir
    ```
 6. **Entrar.** Abre `https://<ip-con-guiones>.sslip.io`, pon el usuario y la contraseña y elige **META** en el selector. La primera vez indexa los documentos en segundo plano.
-7. **Subir los PDF (opcional).** Desde tu PC:
-   - Descarga la clave SSH de la región en *Lightsail → Account → SSH keys*.
-   - Copia los PDF al servidor:
-     ```bash
-     scp -i LightsailDefaultKey.pem Meta/docs/*.pdf ubuntu@<IP>:/opt/dfin/datos/Empresas/META/docs/
-     ```
-   - Reinicia la app con `docker compose restart app` y vuelve a elegir META. Solo se indexan los ficheros nuevos.
+7. **Añadir más documentos (opcional).** Cópialos por scp a `/opt/dfin/datos/Empresas/META/docs/`, reinicia con `docker compose restart app` y vuelve a elegir META. Solo se indexan los ficheros nuevos.
 
 ## Mantenimiento
 
