@@ -2,7 +2,8 @@
 # Script de arranque de la instancia Lightsail (Ubuntu 24.04).
 # Pégalo en "Launch script" al crear la instancia: instala Docker, descarga la
 # app y deja preparado /opt/dfin. No arranca la app: falta rellenar .env.
-set -euxo pipefail
+# Lightsail antepone sus propias líneas al script, así que corre con sh (no bash): solo opciones POSIX.
+set -eux
 
 # 2 GB de swap: el plan de 1 GB de RAM se queda corto al construir la imagen.
 if [ ! -f /swapfile ]; then
