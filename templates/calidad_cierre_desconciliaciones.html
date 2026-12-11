@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Desconciliaciones intercompañía — Calidad del Cierre{% endblock %}
+{% block breadcrumb_actual %}Desconciliaciones IC{% endblock %}
+
+{% block content %}
+{% include "_cc_styles.html" %}
+
+<div class="cc-scope">
+    <div class="cc-sub-head">
+        <div>
+            <a href="/modulo/calidad-cierre" class="cc-back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Volver al dashboard
+            </a>
+            <h1>Desconciliaciones intercompañía</h1>
+            <p>{{ ic|length }} casos abiertos · {{ dashboard.contexto.periodo }} · {{ dashboard.contexto.grupo }}</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="cc-btn primary" onclick="ccPropIATodas()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 7.5H22l-6 4.5 2.5 7.5L12 17l-6.5 4.5L8 14 2 9.5h7.5z"/></svg>
+                Proponer con IA para todas
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="cc-filters" id="cc-filters">
+        <button class="cc-filter active" data-f="todos">Todos</button>
+        <button class="cc-filter" data-f="Abierta">Abiertas</button>
+        <button class="cc-filter" data-f="En curso">En curso</button>
+        <button class="cc-filter" data-f="alta">Severidad alta</button>
+        <button class="cc-filter" data-f="media">Severidad media</button>
+        <button class="cc-filter" data-f="baja">Severidad baja</button>
+    </div>
+
+    <!-- Lista de casos -->
+    <div class="cc-card" style="padding: 0;">
+        <div class="cc-tbl-wrap">
+            <table class="cc-tbl" id="cc-ic-tbl">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Sociedad</th><th>Contraparte</th><th>Cuenta</th>
+                        <th class="num">Importe (M€)</th><th class="num">Días</th>
+                        <th>Severidad</th><th>Estado</th><th>ERP</th><th>Owner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in ic %}
+                    <tr data-ic-estado="{{ c.estado }}" data-ic-sev="{{ c.severidad }}" data-ic-id="{{ c.id }}">
+                        <td style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--cc-fg-dim);">{{ c.id }}</td>
+                        <td><strong>{{ c.sociedad }}</strong></td>
+                        <td>{{ c.contraparte }}</td>
+                        <td>{{ c.cuenta }}</td>
+                        <td class="num">{{ '%.1f'|format(c.importe) }}</td>
+                        <td class="num">{{ c.dias }}</td>
+                        <td><span class="cc-badge {{ c.severidad }}">{{ c.severidad|title }}</span></td>
+                        <td><span class="cc-badge {% if c.estado == 'Abierta' %}abierta{% else %}curso{% endif %}">{{ c.estado }}</span></td>
+                        <td>{{ c.origen_erp }}</td>
+                        <td>{{ c.owner }}</td>
+                    </tr>
+                    <tr class="cc-ic-exp" data-ic-exp="{{ c.id }}" style="display: none;">
+                        <td colspan="10" style="background: #F9FAFB; padding: 18px 22px;">
+                            <h4 style="margin: 0 0 6px; font-size: 0.78rem; color: var(--cc-fg-dim); text-transform: uppercase; letter-spacing: 0.4px;">Descripción</h4>
+                            <p style="margin: 0 0 12px; font-size: 0.9rem;">{{ c.descripcion }}</p>
+
+                            <div style="background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(16,185,129,0.06)); border: 1px solid rgba(37,99,235,0.18); border-radius: 10px; padding: 14px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--cc-fg-dim); margin-bottom: 8px;">
+                                    <span><strong style="color: var(--cc-blue);">Propuesta IA</strong> · acción recomendada</span>
+                                    <span style="color: var(--cc-blue); font-weight: 700;">Confianza {{ c.propuesta_ia.confianza }}%</span>
+                                </div>
+                                <p style="margin: 0 0 8px; font-size: 0.9rem;">{{ c.propuesta_ia.accion }}</p>
+                                <div style="border: 1px solid var(--cc-border); border-radius: 8px; overflow: hidden;">
+                                    <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; background: #fff;">
+                                        <thead>
+                                            <tr style="background: #F9FAFB;"><th style="text-align: left; padding: 8px 10px; font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase;">Cuenta</th><th style="text-align: left; padding: 8px 10px; font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase;">Descripción</th><th style="text-align: right; padding: 8px 10px; font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase;">Débito (M€)</th><th style="text-align: right; padding: 8px 10px; font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase;">Crédito (M€)</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border);">{{ c.propuesta_ia.cuenta_sugerida }}</td><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border);">Reconocimiento propuesto</td><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border); text-align: right; font-variant-numeric: tabular-nums;">{{ '%.1f'|format(c.propuesta_ia.importe|abs) }}</td><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border);"></td></tr>
+                                            <tr><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border);">{{ c.propuesta_ia.contraparte_cuenta }}</td><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border);">Contrapartida IC</td><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border);"></td><td style="padding: 8px 10px; border-top: 1px solid var(--cc-border); text-align: right; font-variant-numeric: tabular-nums;">{{ '%.1f'|format(c.propuesta_ia.importe|abs) }}</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div style="margin-top: 10px; font-size: 0.78rem; color: var(--cc-fg-dim);">Soporte · {{ c.propuesta_ia.soporte }}</div>
+                            </div>
+
+                            {% if c.historial %}
+                            <h4 style="margin: 14px 0 6px; font-size: 0.78rem; color: var(--cc-fg-dim); text-transform: uppercase; letter-spacing: 0.4px;">Historial</h4>
+                            <ul style="margin: 0; padding-left: 18px; font-size: 0.86rem; line-height: 1.5;">
+                                {% for h in c.historial %}
+                                <li>{{ h.fecha }} · {{ h.evento }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+
+                            <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button class="cc-btn primary" onclick="ccAplicar(this, '{{ c.id }}')">Aplicar propuesta en OneStream</button>
+                                <button class="cc-btn">Enviar al reviewer</button>
+                                <button class="cc-btn">Marcar como falso positivo</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var tbody = document.querySelector('#cc-ic-tbl tbody');
+    // Toggle expand
+    tbody.querySelectorAll('tr[data-ic-id]').forEach(function(tr) {
+        tr.style.cursor = 'pointer';
+        tr.addEventListener('click', function() {
+            var exp = tbody.querySelector('tr[data-ic-exp="' + tr.dataset.icId + '"]');
+            if (exp) {
+                exp.style.display = (exp.style.display === 'none') ? 'table-row' : 'none';
+            }
+        });
+    });
+
+    // Filtros
+    document.querySelectorAll('#cc-filters .cc-filter').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#cc-filters .cc-filter').forEach(function(x){ x.classList.remove('active'); });
+            btn.classList.add('active');
+            var f = btn.dataset.f;
+            tbody.querySelectorAll('tr[data-ic-id]').forEach(function(tr) {
+                var show = f === 'todos' || tr.dataset.icEstado === f || tr.dataset.icSev === f;
+                tr.style.display = show ? 'table-row' : 'none';
+                var exp = tbody.querySelector('tr[data-ic-exp="' + tr.dataset.icId + '"]');
+                if (exp && !show) exp.style.display = 'none';
+            });
+        });
+    });
+
+    window.ccAplicar = function(btn, id) {
+        btn.textContent = 'Aplicando…'; btn.disabled = true;
+        setTimeout(function() {
+            btn.textContent = '✓ Aplicado en OneStream';
+            var row = tbody.querySelector('tr[data-ic-id="' + id + '"]');
+            if (row) {
+                var bd = row.querySelector('.cc-badge:nth-of-type(2)');
+                if (bd) { bd.classList.remove('abierta', 'curso'); bd.classList.add('cerrada'); bd.textContent = 'Resuelta'; }
+            }
+        }, 1200);
+    };
+
+    window.ccPropIATodas = function() {
+        var btn = event.target.closest('button');
+        btn.disabled = true;
+        var original = btn.textContent;
+        btn.textContent = 'Analizando 18 casos con IA…';
+        setTimeout(function() {
+            btn.textContent = '✓ 15 propuestas listas · 3 requieren fiscal';
+            tbody.querySelectorAll('tr[data-ic-id]').forEach(function(tr, i) {
+                if (i < 15) {
+                    var bd = tr.querySelector('.cc-badge:nth-of-type(2)');
+                    if (bd && !bd.classList.contains('cerrada')) {
+                        bd.classList.remove('abierta');
+                        bd.classList.add('curso');
+                        bd.textContent = 'Lista para aplicar';
+                    }
+                }
+            });
+            setTimeout(function(){ btn.textContent = original; btn.disabled = false; }, 3500);
+        }, 2000);
+    };
+})();
+</script>
+{% endblock %}
