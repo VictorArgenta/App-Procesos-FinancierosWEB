@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Ajustes manuales — Calidad del Cierre{% endblock %}
+{% block breadcrumb_actual %}Ajustes manuales{% endblock %}
+
+{% block content %}
+{% include "_cc_styles.html" %}
+
+<div class="cc-scope">
+    <div class="cc-sub-head">
+        <div>
+            <a href="/modulo/calidad-cierre" class="cc-back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Volver al dashboard
+            </a>
+            <h1>Ajustes manuales del cierre</h1>
+            <p>Evolución mensual y tipología · {{ dashboard.contexto.periodo }} · {{ dashboard.contexto.grupo }}</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="cc-btn">Exportar a Excel</button>
+            <button class="cc-btn primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Nuevo ajuste
+            </button>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px;">
+        <div class="cc-card" style="margin: 0;">
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">Ajustes del mes</div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--cc-fg); margin: 4px 0;">126 M€</div>
+            <div style="font-size: 0.82rem; color: var(--cc-red); font-weight: 700;">+29 % vs Dic-25</div>
+        </div>
+        <div class="cc-card" style="margin: 0;">
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">% automatizados</div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--cc-fg); margin: 4px 0;">72 %</div>
+            <div style="font-size: 0.82rem; color: var(--cc-amber); font-weight: 700;">Objetivo 80 %</div>
+        </div>
+        <div class="cc-card" style="margin: 0;">
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">Nº asientos manuales</div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--cc-fg); margin: 4px 0;">214</div>
+            <div style="font-size: 0.82rem; color: var(--cc-fg-dim);">Media mensual 186</div>
+        </div>
+        <div class="cc-card" style="margin: 0;">
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">Horas registradas</div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--cc-fg); margin: 4px 0;">22 h</div>
+            <div style="font-size: 0.82rem; color: var(--cc-green); font-weight: 700;">-9 h vs 2025</div>
+        </div>
+    </div>
+
+    <div class="cc-card">
+        <h3>Evolución mensual · ajustes manuales</h3>
+        <div class="sub"><span>2026 vs 2025 · M€</span></div>
+        <div class="cc-chart" id="cc-chart-evo" style="height: 320px;"></div>
+    </div>
+
+    <div class="cc-card">
+        <h3>Reparto por tipología</h3>
+        <div class="sub"><span>Diciembre 2026</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px;">
+            <div class="cc-chart" id="cc-chart-tipo" style="height: 300px;"></div>
+            <div>
+                <table class="cc-tbl">
+                    <thead><tr><th>Tipología</th><th class="num">Importe (M€)</th><th class="num">% total</th><th>Automatizado</th></tr></thead>
+                    <tbody>
+                        <tr><td>Devengos recurrentes</td><td class="num">42</td><td class="num">33 %</td><td><span class="cc-badge cerrada">98 %</span></td></tr>
+                        <tr><td>Cut-off (periodificación)</td><td class="num">31</td><td class="num">25 %</td><td><span class="cc-badge curso">65 %</span></td></tr>
+                        <tr><td>Reclasificaciones</td><td class="num">22</td><td class="num">17 %</td><td><span class="cc-badge cerrada">88 %</span></td></tr>
+                        <tr><td>Provisiones</td><td class="num">14</td><td class="num">11 %</td><td><span class="cc-badge curso">55 %</span></td></tr>
+                        <tr><td>Ajustes de auditor</td><td class="num">10</td><td class="num">8 %</td><td><span class="cc-badge abierta">15 %</span></td></tr>
+                        <tr><td>Otros</td><td class="num">7</td><td class="num">6 %</td><td><span class="cc-badge curso">60 %</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/echarts-5.5.1.min.js') }}"></script>
+<script>
+(function() {
+    var ajs = {{ dashboard.ajustes_comparativa | tojson }};
+    var c1 = echarts.init(document.getElementById('cc-chart-evo'));
+    c1.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { bottom: 0, textStyle: { color: '#64748B' } },
+        grid: { left: 42, right: 14, top: 18, bottom: 40 },
+        xAxis: { type: 'category', data: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+            axisLine: { lineStyle: { color: '#CBD5E1' } }, axisLabel: { color: '#64748B' } },
+        yAxis: { type: 'value', axisLine: { show: false },
+            splitLine: { lineStyle: { color: '#E5E7EB', type: 'dashed' } },
+            axisLabel: { color: '#64748B' } },
+        series: [
+            { name: '2025', type: 'bar', barWidth: 14, itemStyle: { color: '#60A5FA', borderRadius: [4,4,0,0] },
+                data: [112, 108, 95, 102, 88, 94, 128, 85, 108, 95, 90, 98] },
+            { name: '2026', type: 'bar', barWidth: 14, itemStyle: { color: '#1E3A8A', borderRadius: [4,4,0,0] },
+                data: [120, 112, 98, 108, 95, 102, 98, 92, 98, 68, 99, 126] },
+        ]
+    });
+    window.addEventListener('resize', function(){ c1.resize(); });
+
+    var c2 = echarts.init(document.getElementById('cc-chart-tipo'));
+    c2.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}: {c} M€ ({d}%)' },
+        legend: { bottom: 0, textStyle: { color: '#64748B' } },
+        series: [{ type: 'pie', radius: ['50%', '78%'], center: ['50%', '45%'],
+            label: { color: '#64748B' },
+            itemStyle: { borderColor: '#fff', borderWidth: 3 },
+            data: [
+                { value: 42, name: 'Devengos recurrentes',  itemStyle: { color: '#1E3A8A' } },
+                { value: 31, name: 'Cut-off',               itemStyle: { color: '#2563EB' } },
+                { value: 22, name: 'Reclasificaciones',     itemStyle: { color: '#60A5FA' } },
+                { value: 14, name: 'Provisiones',           itemStyle: { color: '#7C3AED' } },
+                { value: 10, name: 'Ajustes auditor',       itemStyle: { color: '#F59E0B' } },
+                { value:  7, name: 'Otros',                 itemStyle: { color: '#94A3B8' } },
+            ]
+        }]
+    });
+    window.addEventListener('resize', function(){ c2.resize(); });
+})();
+</script>
+{% endblock %}

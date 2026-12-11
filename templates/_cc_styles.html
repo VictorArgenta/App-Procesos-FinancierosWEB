@@ -1,0 +1,101 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.cc-scope {
+    --cc-bg: #F6F7F9;
+    --cc-surface: #FFFFFF;
+    --cc-surface-muted: #F4F6F9;
+    --cc-border: #E5E7EB;
+    --cc-border-strong: #CBD5E1;
+    --cc-fg: #0F172A;
+    --cc-fg-dim: #64748B;
+    --cc-fg-mute: #94A3B8;
+    --cc-brand: #10b981;
+    --cc-blue: #2563EB;
+    --cc-red: #DC2626;
+    --cc-amber: #F59E0B;
+    --cc-green: #16A34A;
+    --cc-purple: #7C3AED;
+
+    background: var(--cc-bg);
+    color: var(--cc-fg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    margin: -24px -28px -24px -28px;
+    padding: 28px 32px 44px 32px;
+    min-height: calc(100vh - 160px);
+}
+.cc-scope * { box-sizing: border-box; }
+
+.cc-sub-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    flex-wrap: wrap; gap: 14px;
+}
+.cc-sub-head h1 { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em; color: var(--cc-fg); }
+.cc-sub-head p  { margin: 4px 0 0; font-size: 0.86rem; color: var(--cc-fg-mute); }
+.cc-back {
+    color: var(--cc-fg-dim); text-decoration: none; font-weight: 600; font-size: 0.86rem;
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.cc-back:hover { color: var(--cc-fg); }
+
+.cc-card {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+}
+.cc-card h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--cc-fg); }
+.cc-card .sub { font-size: 0.78rem; color: var(--cc-fg-mute); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+.cc-tbl-wrap { overflow-x: auto; }
+.cc-tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.cc-tbl thead th {
+    text-align: left; padding: 10px 12px;
+    font-size: 0.74rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700;
+    border-bottom: 1px solid var(--cc-border);
+    background: #F9FAFB;
+}
+.cc-tbl th.num, .cc-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cc-tbl tbody td { padding: 10px 12px; color: var(--cc-fg); border-bottom: 1px solid var(--cc-border); vertical-align: middle; }
+.cc-tbl tbody tr:last-child td { border-bottom: 0; }
+
+.cc-badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 10px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700;
+}
+.cc-badge.abierta  { background: rgba(220, 38, 38, 0.10); color: var(--cc-red); }
+.cc-badge.curso    { background: rgba(245, 158, 11, 0.12); color: var(--cc-amber); }
+.cc-badge.cerrada  { background: rgba(22, 163, 74, 0.10); color: var(--cc-green); }
+.cc-badge.alta     { background: rgba(220, 38, 38, 0.10); color: var(--cc-red); }
+.cc-badge.media    { background: rgba(245, 158, 11, 0.12); color: var(--cc-amber); }
+.cc-badge.baja     { background: rgba(22, 163, 74, 0.10); color: var(--cc-green); }
+
+.cc-filters {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.cc-filter {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--cc-border);
+    font-size: 0.82rem; color: var(--cc-fg-dim); cursor: pointer; font-family: inherit;
+}
+.cc-filter:hover { color: var(--cc-fg); border-color: var(--cc-border-strong); }
+.cc-filter.active { background: var(--cc-blue); color: #fff; border-color: var(--cc-blue); }
+
+.cc-chart { width: 100%; height: 280px; }
+
+.cc-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px; font: inherit;
+    font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--cc-border); background: #fff; color: var(--cc-fg); text-decoration: none;
+}
+.cc-btn:hover { background: #F9FAFB; }
+.cc-btn.primary { background: var(--cc-blue); color: #fff; border-color: var(--cc-blue); }
+.cc-btn.primary:hover { filter: brightness(1.05); background: var(--cc-blue); }
+
+.cc-section-title { font-size: 0.78rem; color: var(--cc-fg-dim); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; margin: 24px 0 10px; }
+</style>

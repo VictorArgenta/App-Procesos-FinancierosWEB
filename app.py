@@ -37,6 +37,7 @@ from pathlib import Path as _Path
 import rag as _rag
 import diccionario as _dicc
 import meta_mocks as _mocks
+import calidad_cierre_data as _cc
 
 # Ticker activo durante la sesión de la app. Se arranca sin ticker
 # (`python app.py`) y el usuario selecciona la empresa al entrar en la
@@ -3304,6 +3305,93 @@ def parametros():
         kpis_seleccionados=_cargar_home_kpis_empresa(),
         kpi_max=_HOME_KPI_MAX,
         sector=_cargar_sector_empresa(),
+    )
+
+
+def _cc_contexto_desde_query():
+    """Lee los dropdowns (periodo / grupo / moneda) desde la query string."""
+    p = request.args.get("periodo") or _cc.PERIODO_DEFECTO
+    g = request.args.get("grupo") or _cc.GRUPO_DEFECTO
+    m = request.args.get("moneda") or _cc.MONEDA_DEFECTO
+    return p, g, m
+
+
+def _cc_requiere_meta():
+    """Guard: el módulo Calidad del Cierre sólo está disponible para META."""
+    if (TICKER_FIJO or "").upper() != "META":
+        abort(404)
+
+
+@app.route("/modulo/calidad-cierre")
+def calidad_cierre_dashboard():
+    """Dashboard principal · Calidad del Cierre (Reconciliación ERPs vs EPM)."""
+    _cc_requiere_meta()
+    p, g, m = _cc_contexto_desde_query()
+    dash = _cc.contexto_dashboard(p, g, m)
+    return render_template(
+        "calidad_cierre.html",
+        dashboard=dash,
+        PERIODOS=_cc.PERIODOS,
+        GRUPOS=_cc.GRUPOS,
+        MONEDAS=_cc.MONEDAS,
+        TAGLINE_TOP=_cc.TAGLINE_TOP,
+        TAGLINE_BOTTOM=_cc.TAGLINE_BOTTOM,
+        ic_full=_cc.DESCONCILIACIONES_IC,
+        desviaciones_full=_cc.DESVIACIONES,
+    )
+
+
+@app.route("/modulo/calidad-cierre/desconciliaciones")
+def calidad_cierre_ic():
+    """Sub-pantalla · Desconciliaciones intercompañía (detalle y workflow IA)."""
+    _cc_requiere_meta()
+    p, g, m = _cc_contexto_desde_query()
+    dash = _cc.contexto_dashboard(p, g, m)
+    return render_template(
+        "calidad_cierre_desconciliaciones.html",
+        dashboard=dash,
+        ic=_cc.DESCONCILIACIONES_IC,
+    )
+
+
+@app.route("/modulo/calidad-cierre/desviaciones")
+def calidad_cierre_desviaciones():
+    """Sub-pantalla · Análisis de desviaciones por cuenta."""
+    _cc_requiere_meta()
+    p, g, m = _cc_contexto_desde_query()
+    dash = _cc.contexto_dashboard(p, g, m)
+    cta = request.args.get("cuenta")
+    return render_template(
+        "calidad_cierre_desviaciones.html",
+        dashboard=dash,
+        desviaciones=_cc.DESVIACIONES,
+        cuenta_activa=cta,
+    )
+
+
+@app.route("/modulo/calidad-cierre/validaciones")
+def calidad_cierre_validaciones():
+    """Sub-pantalla · Validaciones automáticas y línea de tiempo del cierre."""
+    _cc_requiere_meta()
+    p, g, m = _cc_contexto_desde_query()
+    dash = _cc.contexto_dashboard(p, g, m)
+    return render_template(
+        "calidad_cierre_validaciones.html",
+        dashboard=dash,
+        validaciones=_cc.VALIDACIONES,
+        historial=_cc.HISTORIAL_CIERRE,
+    )
+
+
+@app.route("/modulo/calidad-cierre/ajustes")
+def calidad_cierre_ajustes():
+    """Sub-pantalla · Ajustes manuales del cierre."""
+    _cc_requiere_meta()
+    p, g, m = _cc_contexto_desde_query()
+    dash = _cc.contexto_dashboard(p, g, m)
+    return render_template(
+        "calidad_cierre_ajustes.html",
+        dashboard=dash,
     )
 
 

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Análisis de desviaciones — Calidad del Cierre{% endblock %}
+{% block breadcrumb_actual %}Análisis de desviaciones{% endblock %}
+
+{% block content %}
+{% include "_cc_styles.html" %}
+
+<div class="cc-scope">
+    <div class="cc-sub-head">
+        <div>
+            <a href="/modulo/calidad-cierre" class="cc-back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Volver al dashboard
+            </a>
+            <h1>Análisis de desviaciones</h1>
+            <p>{{ desviaciones|length }} cuentas con variación material · {{ dashboard.contexto.periodo }} · {{ dashboard.contexto.grupo }}</p>
+        </div>
+        <button class="cc-btn primary" onclick="ccRegenerar()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M3.51 15a9 9 0 0 0 14.85 3.36L23 14"/></svg>
+            Regenerar diagnóstico IA
+        </button>
+    </div>
+
+    <!-- Tabs por cuenta -->
+    <div class="cc-filters" id="cc-cta-tabs">
+        {% for d in desviaciones %}
+        <button class="cc-filter {% if (cuenta_activa and cuenta_activa == d.cuenta) or (not cuenta_activa and loop.first) %}active{% endif %}" data-cuenta="{{ d.cuenta }}">
+            {{ d.cuenta }} · {{ d.descripcion }}
+            <span class="cc-badge {{ d.severidad }}" style="margin-left: 6px;">{{ '%.1f'|format(d.pct) }}%</span>
+        </button>
+        {% endfor %}
+    </div>
+
+    {% for d in desviaciones %}
+    <div class="cc-dev-pane" data-dev-pane="{{ d.cuenta }}" style="display: {% if (cuenta_activa and cuenta_activa == d.cuenta) or (not cuenta_activa and loop.first) %}block{% else %}none{% endif %};">
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px;" class="cc-dev-grid">
+            <div class="cc-card">
+                <h3>Cuenta {{ d.cuenta }} · {{ d.descripcion }}</h3>
+                <div class="sub"><span>ERP vs EPM · M€</span></div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;">
+                    <div style="padding: 12px; border: 1px solid var(--cc-border); border-radius: 10px; background: var(--cc-surface-muted);">
+                        <div style="font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">ERP consolidado</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--cc-fg); margin-top: 4px;">{{ '%.1f'|format(d.erp) }}</div>
+                    </div>
+                    <div style="padding: 12px; border: 1px solid var(--cc-border); border-radius: 10px; background: var(--cc-surface-muted);">
+                        <div style="font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">EPM consolidado</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--cc-fg); margin-top: 4px;">{{ '%.1f'|format(d.epm) }}</div>
+                    </div>
+                    <div style="padding: 12px; border: 1px solid var(--cc-border); border-radius: 10px; background: rgba(220, 38, 38, 0.06);">
+                        <div style="font-size: 0.72rem; color: var(--cc-fg-mute); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600;">Desviación</div>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--cc-red); margin-top: 4px;">{{ '%.1f'|format(d.desviacion) }} <span style="font-size: 0.86rem; color: var(--cc-fg-dim); font-weight: 500;">({{ '%.1f'|format(d.pct) }}%)</span></div>
+                    </div>
+                </div>
+                <h3 style="margin-top: 18px;">Desglose por sociedad</h3>
+                <div class="cc-tbl-wrap">
+                    <table class="cc-tbl">
+                        <thead>
+                            <tr><th>Sociedad</th><th class="num">ERP (M€)</th><th class="num">EPM (M€)</th><th class="num">Desviación (M€)</th><th class="num">%</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in d.sociedades %}
+                            <tr>
+                                <td><strong>{{ s.sociedad }}</strong></td>
+                                <td class="num">{{ '%.1f'|format(s.erp) }}</td>
+                                <td class="num">{{ '%.1f'|format(s.epm) }}</td>
+                                <td class="num" style="color: {% if s.desviacion < 0 %}var(--cc-red){% elif s.desviacion > 0 %}var(--cc-green){% else %}var(--cc-fg-dim){% endif %};">{{ '%+.1f'|format(s.desviacion) if s.desviacion != 0 else '0,0' }}</td>
+                                <td class="num" style="color: var(--cc-fg-dim);">{{ '%.2f'|format((s.desviacion / s.erp) * 100 if s.erp else 0) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cc-card">
+                <h3 style="display: inline-flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 7.5H22l-6 4.5 2.5 7.5L12 17l-6.5 4.5L8 14 2 9.5h7.5z"/></svg>
+                    Diagnóstico IA
+                </h3>
+                <div class="sub"><span>Comentario y acciones sugeridas</span></div>
+                <p style="font-size: 0.88rem; line-height: 1.55; margin: 0 0 12px;"><strong>{{ d.comentario_ia }}</strong></p>
+                <ul style="margin: 0 0 14px; padding-left: 20px; font-size: 0.86rem; line-height: 1.6;">
+                    {% for x in d.diagnostico_ia %}<li>{{ x }}</li>{% endfor %}
+                </ul>
+                <div style="padding: 10px 12px; background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.18); border-radius: 8px; font-size: 0.86rem;">
+                    <strong>Recomendación:</strong> {{ d.recomendacion }}
+                </div>
+                <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+                    <button class="cc-btn primary" style="width: 100%; justify-content: center;">Abrir ajuste en OneStream</button>
+                    <button class="cc-btn" style="width: 100%; justify-content: center;">Escalar al controller</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="cc-card" style="margin-top: 14px;">
+            <h3>Histórico YoY · cuenta {{ d.cuenta }}</h3>
+            <div class="sub"><span>Comparativa mes a mes 2026 vs 2025</span></div>
+            <div class="cc-chart" id="cc-dev-chart-{{ d.cuenta }}" data-erp="{{ d.erp }}" data-epm="{{ d.epm }}"></div>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+<script src="{{ url_for('static', filename='vendor/echarts-5.5.1.min.js') }}"></script>
+<script>
+(function() {
+    var charts = {};
+    function renderChart(cuenta, base) {
+        var el = document.getElementById('cc-dev-chart-' + cuenta);
+        if (!el || charts[cuenta]) return;
+        var c = echarts.init(el);
+        var y25 = [], y26 = [];
+        for (var i = 0; i < 12; i++) {
+            y25.push(base * (0.07 + 0.015 * Math.sin(i / 2)));
+            y26.push(base * (0.085 + 0.02 * Math.cos(i / 2.3)));
+        }
+        c.setOption({
+            tooltip: { trigger: 'axis' },
+            legend: { bottom: 0, textStyle: { color: '#64748B' } },
+            grid: { left: 42, right: 14, top: 18, bottom: 40 },
+            xAxis: { type: 'category', data: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+                axisLine: { lineStyle: { color: '#CBD5E1' } }, axisLabel: { color: '#64748B' } },
+            yAxis: { type: 'value', axisLine: { show: false },
+                splitLine: { lineStyle: { color: '#E5E7EB', type: 'dashed' } },
+                axisLabel: { color: '#64748B' } },
+            series: [
+                { name: '2025', type: 'line', smooth: true, data: y25.map(function(v){ return +v.toFixed(1); }),
+                    lineStyle: { color: '#60A5FA', width: 2 }, itemStyle: { color: '#60A5FA' } },
+                { name: '2026', type: 'line', smooth: true, data: y26.map(function(v){ return +v.toFixed(1); }),
+                    lineStyle: { color: '#1E3A8A', width: 2.5 }, itemStyle: { color: '#1E3A8A' },
+                    areaStyle: { color: 'rgba(30, 58, 138, 0.12)' } },
+            ]
+        });
+        charts[cuenta] = c;
+        window.addEventListener('resize', function() { c.resize(); });
+    }
+
+    // Tabs
+    document.querySelectorAll('#cc-cta-tabs .cc-filter').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#cc-cta-tabs .cc-filter').forEach(function(x){ x.classList.remove('active'); });
+            btn.classList.add('active');
+            var cta = btn.dataset.cuenta;
+            document.querySelectorAll('.cc-dev-pane').forEach(function(p) {
+                p.style.display = (p.dataset.devPane === cta) ? 'block' : 'none';
+            });
+            setTimeout(function() {
+                var el = document.getElementById('cc-dev-chart-' + cta);
+                if (el) renderChart(cta, parseFloat(el.dataset.erp) || 100);
+            }, 50);
+        });
+    });
+
+    // Render inicial del pane visible
+    var active = document.querySelector('#cc-cta-tabs .cc-filter.active');
+    if (active) {
+        var cta = active.dataset.cuenta;
+        var el = document.getElementById('cc-dev-chart-' + cta);
+        if (el) renderChart(cta, parseFloat(el.dataset.erp) || 100);
+    }
+
+    window.ccRegenerar = function() {
+        var btn = event.target.closest('button');
+        btn.disabled = true;
+        var original = btn.textContent;
+        btn.textContent = 'Regenerando diagnóstico…';
+        setTimeout(function(){ btn.textContent = '✓ Diagnóstico actualizado'; setTimeout(function(){ btn.textContent = original; btn.disabled = false; }, 1500); }, 1800);
+    };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Validaciones automáticas — Calidad del Cierre{% endblock %}
+{% block breadcrumb_actual %}Validaciones{% endblock %}
+
+{% block content %}
+{% include "_cc_styles.html" %}
+
+<div class="cc-scope">
+    <div class="cc-sub-head">
+        <div>
+            <a href="/modulo/calidad-cierre" class="cc-back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Volver al dashboard
+            </a>
+            <h1>Validaciones automáticas</h1>
+            <p>{{ validaciones.total }} validaciones ejecutadas · {{ dashboard.contexto.periodo }} · {{ dashboard.contexto.grupo }}</p>
+        </div>
+        <button class="cc-btn primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M3.51 15a9 9 0 0 0 14.85 3.36L23 14"/></svg>
+            Re-ejecutar validaciones
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px;">
+        <div class="cc-card" style="margin: 0; text-align: center;">
+            <div style="font-size: 2.1rem; font-weight: 700; color: var(--cc-green);">{{ validaciones.correctas }}</div>
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute);">Correctas</div>
+        </div>
+        <div class="cc-card" style="margin: 0; text-align: center;">
+            <div style="font-size: 2.1rem; font-weight: 700; color: var(--cc-red);">{{ validaciones.con_error }}</div>
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute);">Con error</div>
+        </div>
+        <div class="cc-card" style="margin: 0; text-align: center;">
+            <div style="font-size: 2.1rem; font-weight: 700; color: var(--cc-fg-mute);">{{ validaciones.pendientes }}</div>
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute);">Pendientes</div>
+        </div>
+        <div class="cc-card" style="margin: 0; text-align: center;">
+            <div style="font-size: 2.1rem; font-weight: 700; color: var(--cc-blue);">{{ ((validaciones.correctas / validaciones.total) * 100)|round|int }}%</div>
+            <div style="font-size: 0.78rem; color: var(--cc-fg-mute);">Tasa de éxito</div>
+        </div>
+    </div>
+
+    <div class="cc-card">
+        <h3>Validaciones por tipo de regla</h3>
+        <div class="sub"><span>Cobertura y éxito por categoría</span></div>
+        <div class="cc-tbl-wrap">
+            <table class="cc-tbl">
+                <thead>
+                    <tr><th>Tipo</th><th class="num">Total</th><th class="num">Correctas</th><th class="num">Con error</th><th class="num">Pendientes</th><th>Cobertura</th></tr>
+                </thead>
+                <tbody>
+                    {% for t in validaciones.por_tipo %}
+                    <tr>
+                        <td><strong>{{ t.tipo }}</strong></td>
+                        <td class="num">{{ t.total }}</td>
+                        <td class="num" style="color: var(--cc-green);">{{ t.ok }}</td>
+                        <td class="num" style="color: var(--cc-red);">{{ t.err }}</td>
+                        <td class="num" style="color: var(--cc-fg-mute);">{{ t.pend }}</td>
+                        <td>
+                            {% set pct = ((t.ok / t.total) * 100)|round|int %}
+                            <div style="display: inline-flex; align-items: center; gap: 8px; width: 160px;">
+                                <div style="flex: 1; height: 7px; border-radius: 999px; background: #E5E7EB; overflow: hidden;">
+                                    <div style="height: 100%; width: {{ pct }}%; background: {% if pct >= 95 %}var(--cc-green){% elif pct >= 85 %}var(--cc-amber){% else %}var(--cc-red){% endif %}; border-radius: 999px;"></div>
+                                </div>
+                                <span style="font-weight: 700; font-size: 0.82rem; color: var(--cc-fg);">{{ pct }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="cc-card">
+        <h3>Errores detectados</h3>
+        <div class="sub"><span>{{ validaciones.errores_detalle|length }} incidencias que requieren resolución</span></div>
+        <div class="cc-tbl-wrap">
+            <table class="cc-tbl">
+                <thead>
+                    <tr><th>ID</th><th>Tipo</th><th>Entidad</th><th>Regla</th><th>ERP</th><th>EPM</th><th>Fecha</th><th>Owner</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for e in validaciones.errores_detalle %}
+                    <tr>
+                        <td style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--cc-fg-dim);">{{ e.id }}</td>
+                        <td>{{ e.tipo }}</td>
+                        <td><strong>{{ e.entidad }}</strong></td>
+                        <td>{{ e.regla }}</td>
+                        <td class="num">{{ e.valor_erp }}</td>
+                        <td class="num">{{ e.valor_epm }}</td>
+                        <td>{{ e.fecha }}</td>
+                        <td>{{ e.owner }}</td>
+                        <td><button class="cc-btn" style="font-size: 0.78rem; padding: 4px 10px;">Resolver</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="cc-card">
+        <h3>Línea de tiempo del cierre</h3>
+        <div class="sub"><span>Hitos y responsables</span></div>
+        <ul style="list-style: none; margin: 0; padding: 0;">
+            {% for h in historial %}
+            <li style="position: relative; padding: 10px 0 14px 28px; border-left: 2px solid {% if h.estado == 'done' %}var(--cc-green){% elif h.estado == 'now' %}var(--cc-amber){% else %}var(--cc-border){% endif %}; margin-left: 10px;">
+                <span style="position: absolute; left: -8px; top: 14px; width: 14px; height: 14px; border-radius: 999px; background: {% if h.estado == 'done' %}var(--cc-green){% elif h.estado == 'now' %}var(--cc-amber){% else %}#fff{% endif %}; border: 3px solid {% if h.estado == 'done' %}var(--cc-green){% elif h.estado == 'now' %}var(--cc-amber){% else %}var(--cc-border-strong){% endif %};"></span>
+                <div style="font-size: 0.78rem; color: var(--cc-fg-dim); font-weight: 600;">{{ h.cuando }}</div>
+                <div style="font-size: 0.95rem; color: var(--cc-fg); font-weight: 600; margin: 2px 0;">{{ h.titulo }}</div>
+                <div style="font-size: 0.86rem; color: var(--cc-fg-dim);">{{ h.desc }}</div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
