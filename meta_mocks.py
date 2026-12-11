@@ -2767,6 +2767,8 @@ HOME_BLOCKS_META = [
         "color":  "blue",
         "visiones": ["cfo"],
         "items": [
+            _it("/modulo/calidad-cierre",  "Calidad del Cierre",
+                "Reconciliación ERPs vs EPM · validaciones, desconciliaciones IC y desviaciones con IA."),
             _m("cierre-rapido",          "Cuadro de cierre rápido",
                "Posición de cierre estimada a D+2."),
             _m("prevision-continua",     "Previsión continua",
